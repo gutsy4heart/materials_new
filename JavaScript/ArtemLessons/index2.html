@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager</title>
+
+  <style>
+      :root {
+          --bg: #0f172a;
+          --panel: #111827;
+          --card: #1f2937;
+          --accent: #38bdf8;
+          --accent-dark: #0284c7;
+          --danger: #ef4444;
+          --text: #e5e7eb;
+          --muted: #94a3b8;
+          --border: #334155;
+      }
+
+      * {
+          box-sizing: border-box;
+          font-family: system-ui, sans-serif;
+      }
+
+      body {
+          margin: 0;
+          background: linear-gradient(120deg, #020617, #0f172a);
+          color: var(--text);
+          min-height: 100vh;
+          display: flex;
+          justify-content: center;
+          padding: 40px 16px;
+      }
+
+      .app {
+          width: 100%;
+          max-width: 720px;
+          background: var(--panel);
+          border-radius: 16px;
+          padding: 24px;
+          box-shadow: 0 20px 40px rgba(0,0,0,.4);
+      }
+
+      h1 { margin-top: 0; }
+
+      form {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 16px;
+      }
+
+      input[type="text"] {
+          flex: 1;
+          background: var(--card);
+          border: 1px solid var(--border);
+          color: var(--text);
+          padding: 10px 12px;
+          border-radius: 10px;
+          outline: none;
+      }
+
+      input:focus { border-color: var(--accent); }
+
+      button {
+          background: var(--accent);
+          border: none;
+          color: #020617;
+          padding: 10px 14px;
+          border-radius: 10px;
+          cursor: pointer;
+          font-weight: 600;
+      }
+
+      button:disabled {
+          opacity: .4;
+          cursor: not-allowed;
+      }
+
+      #filters {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 16px;
+      }
+
+      #filters button {
+          background: var(--card);
+          color: var(--text);
+          border: 1px solid var(--border);
+      }
+
+      #filters button.active {
+          background: var(--accent);
+          color: #020617;
+      }
+
+      ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+      }
+
+      .task {
+          display: grid;
+          grid-template-columns: auto 1fr auto auto auto;
+          gap: 10px;
+          align-items: center;
+          padding: 12px;
+          background: var(--card);
+          border-radius: 12px;
+          margin-bottom: 8px;
+          border: 1px solid var(--border);
+      }
+
+      .task.done {
+          opacity: .6;
+      }
+
+      .title {
+          word-break: break-word;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: #020617;
+          color: var(--muted);
+          border: 1px solid var(--border);
+      }
+
+      .task.done .chip {
+          background: #052e16;
+          color: #4ade80;
+          border-color: #166534;
+      }
+
+      .btn2 {
+          background: transparent;
+          color: var(--accent);
+      }
+
+      .danger {
+          background: transparent;
+          color: var(--danger);
+      }
+
+      .footer {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 16px;
+          color: var(--muted);
+          font-size: 14px;
+      }
+
+      #log {
+          background: #020617;
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          padding: 12px;
+          height: 140px;
+          overflow: auto;
+          font-size: 12px;
+          white-space: pre-wrap;
+      }
+
+      #overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(2,6,23,.6);
+          display: none;
+          justify-content: center;
+          align-items: center;
+      }
+
+      #overlay.show {
+          display: flex;
+      }
+
+      #modal {
+          background: var(--panel);
+          padding: 20px;
+          border-radius: 16px;
+          width: 100%;
+          max-width: 420px;
+          border: 1px solid var(--border);
+      }
+
+      .actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          margin-top: 12px;
+      }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>Task Manager</h1>
+
+  <form id="task-form">
+    <input id="task-input" type="text" placeholder="Новая задача">
+    <button id="add-task-btn" disabled>Добавить</button>
+  </form>
+
+  <div id="filters">
+    <button data-filter="all" class="active">Все</button>
+    <button data-filter="active">Активные</button>
+    <button data-filter="done">Готовые</button>
+  </div>
+
+  <ul id="task-list"></ul>
+
+  <div class="footer">
+    <span id="task-stats"></span>
+    <button id="clear-done-btn">Очистить выполненные</button>
+  </div>
+
+  <h3>Event log</h3>
+  <button id="clear-log">Очистить лог</button>
+  <pre id="log"></pre>
+</div>
+
+<div id="overlay">
+  <div id="modal">
+    <h2 id="modal-title"></h2>
+    <div id="modal-info"></div>
+
+    <form id="edit-form">
+      <input id="edit" type="text">
+    </form>
+
+    <div class="actions">
+      <button id="save-modal">Сохранить</button>
+      <button id="close-modal">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    tasks: [
+      { id: crypto.randomUUID(), title: 'Сделать домашку', done: false, createdAt: new Date().toISOString() },
+      { id: crypto.randomUUID(), title: 'Повторить event.target', done: true, createdAt: new Date().toISOString() }
+    ],
+    filter: 'all',
+    openedTaskId: null
+  };
+
+  const taskForm = document.getElementById('task-form');
+  const taskInput = document.getElementById('task-input');
+  const addBtn = document.getElementById('add-task-btn');
+  const filtersEl = document.getElementById('filters');
+  const clearDoneBtn = document.getElementById('clear-done-btn');
+  const taskList = document.getElementById('task-list');
+  const stats = document.getElementById('task-stats');
+  const overlay = document.getElementById('overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalInfo = document.getElementById('modal-info');
+  const editInput = document.getElementById('edit');
+  const logEl = document.getElementById('log');
+  const clearLogBtn = document.getElementById('clear-log');
+  const editForm = document.getElementById('edit-form');
+
+  function logEvent(e) {
+    logEl.textContent += `[${e.type}] target=${e.target.tagName}\n`;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function getFilteredTasks() {
+    if (state.filter === 'active') return state.tasks.filter(t => !t.done);
+    if (state.filter === 'done') return state.tasks.filter(t => t.done);
+    return state.tasks;
+  }
+
+  function updateStats() {
+    const total = state.tasks.length;
+    const done = state.tasks.filter(t => t.done).length;
+    stats.textContent = `${total} задач | Done: ${done} | Active: ${total - done}`;
+  }
+
+  function render() {
+    updateStats();
+    taskList.innerHTML = '';
+
+    for (const task of getFilteredTasks()) {
+      const li = document.createElement('li');
+      li.className = 'task' + (task.done ? ' done' : '');
+      li.dataset.id = task.id;
+
+      li.innerHTML = `
+        <input class="toggle" type="checkbox" ${task.done ? 'checked' : ''}>
+        <span class="title"></span>
+        <span class="chip">${task.done ? 'Done' : 'Active'}</span>
+        <button class="btn2 edit">Edit</button>
+        <button class="danger remove">Delete</button>
+
+      `;
+
+      li.querySelector('.title').textContent = task.title;
+      taskList.appendChild(li);
+    }
+  }
+
+  function addTask(title) {
+    state.tasks.unshift({ id: crypto.randomUUID(), title, done: false, createdAt: new Date().toISOString() });
+    render();
+  }
+
+  function openModal(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    state.openedTaskId = id;
+    modalTitle.textContent = 'Детали задачи';
+    modalInfo.textContent = task.id;
+    editInput.value = task.title;
+    overlay.classList.add('show');
+  }
+
+  function saveModal() {
+    const task = state.tasks.find(t => t.id === state.openedTaskId);
+    if (!task) return;
+    task.title = editInput.value.trim();
+    overlay.classList.remove('show');
+    render();
+  }
+
+  taskForm.addEventListener('submit', e => {
+    e.preventDefault();
+    addTask(taskInput.value.trim());
+    taskInput.value = '';
+    addBtn.disabled = true;
+  });
+
+  taskInput.addEventListener('input', () => {
+    addBtn.disabled = !taskInput.value.trim();
+  });
+
+  taskList.addEventListener('click', e => {
+    const li = e.target.closest('.task');
+    if (!li) return;
+    const id = li.dataset.id;
+
+    if (e.target.classList.contains('remove')) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      render();
+      return;
+    }
+
+    if (e.target.classList.contains('edit')) {
+      openModal(id);
+      return;
+    }
+
+    if (e.target.classList.contains('toggle')) {
+      const t = state.tasks.find(t => t.id === id);
+      t.done = !t.done;
+      render();
+    }
+  });
+
+  clearDoneBtn.onclick = () => {
+    state.tasks = state.tasks.filter(t => !t.done);
+    render();
+  };
+
+  editForm.addEventListener('submit', e => {
+    e.preventDefault();
+    saveModal();
+  });
+
+  document.getElementById('save-modal').onclick = saveModal;
+  document.getElementById('close-modal').onclick = () => overlay.classList.remove('show');
+  clearLogBtn.onclick = () => logEl.textContent = '';
+
+  render();
+</script>
+
+</body>
+</html>

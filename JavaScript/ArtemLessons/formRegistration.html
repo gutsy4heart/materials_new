@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Form</title>
+  <style>
+    body{
+        font-family: Arial, Helvetica, sans-serif;
+        padding: 20px;
+
+    }
+    .field{
+        margin-bottom: 12px;
+    }
+    .error{
+        color:#c00; font-size: 12px; height: 14px;
+    }
+    input{
+        padding: 8px; width: 280px;
+    }
+    button{
+        padding: 10px 14px;
+    }
+
+  </style>
+</head>
+<body>
+<h2>Registration Form</h2>
+
+<form id="regForm">
+  <div class="field">
+      <label>Email:</label>
+      <input type="email" name="email" id="email" required />
+    <div class="error" id="emailErr"></div>
+  </div>
+  <div class="field">
+    <label>Password:</label>
+    <input type="password" name="password" id="password" minlength="8" required/>
+    <div class="error" id="passwordErr"></div>
+  </div>
+  <div class="field" >
+      <label>
+        <input type="checkbox" name="agree" id="agree">
+        I agree
+      </label>
+    <div class="error" id="agreeErr"></div>
+  </div>
+  <button type="submit" id="submitBtn" disabled>Sent</button>
+</form>
+<h3>Result:</h3>
+<pre id="out"></pre>
+
+<script>
+  const form = document.getElementById("regForm");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const agree = document.getElementById("agree");
+  const submitBtn = document.getElementById("submitBtn");
+
+  const emailErr = document.getElementById("emailErr");
+  const passErr = document.getElementById("passwordErr");
+  const agreeErr = document.getElementById("agreeErr");
+  const out = document.getElementById("out");
+
+  agree.addEventListener("change", () => {
+    submitBtn.disabled = !agree.checked;
+    agreeErr.textContent = agree.checked ? "" : "You must agree";
+  });
+
+  function validateeEmail() {
+    const v = email.value.trim() ;
+    if(!v) {emailErr.textContent = "Email is required"; return false;}
+    const simple = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!simple.test(v)){ emailErr.textContent = "Invalid email format"; return false;}
+    emailErr.textContent = "";
+    return true;
+  }
+
+  function validateePassword() {
+    const v = password.value;
+    if(v.length < 8){passErr.textContent = "Password must be at least 8 characters"; return false;}
+    passErr.textContent = "";
+    return true;
+  }
+  email.addEventListener("input", validateeEmail);
+  password.addEventListener("input", validateePassword);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ok = validateeEmail() && validateePassword && agree.checked;
+    if(!agree.checked){agreeErr.textContent = "You must agree";}
+    if(!ok){out.textContent = "Fix errors in the form"; return;}
+
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    data.agree = agree.checked;
+    out.textContent = JSON.stringify(data, null, 2);
+    console.log(data)
+  })
+</script>
+</body>
+</html>

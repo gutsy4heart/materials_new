@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>jQuery Selectors Demo</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    body{
+        font-family: "Calibri Light", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        .panel{
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+        .item{
+            padding: 8px;
+            margin: 6px 0;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .active{
+            border-color: #333;
+            font-weight:700;
+        }
+        .error{
+            color:#c00;
+            font-size: 12px;
+
+        }
+        .ok{
+            color:#0a0;
+        }
+        .muted{
+            opacity: 0.6;
+        }
+    }
+  </style>
+</head>
+<body>
+
+<h2>jQuery Selectors Demo</h2>
+
+<div class="item">
+  <h3>Element list</h3>
+  <button class="item">Выделить первый</button>
+  <button class="item">Подсветить even</button>
+  <button class="item">Выделить не active</button>
+  <button class="item">Toggle class active</button>
+<div id="box">
+  <div class="item" data-id="1">Item 1</div>
+  <div class="item active" data-id="2">Item 2(active)</div>
+  <div class="item" data-id="3">Item 3</div>
+  <div class="item" data-id="4">Item 4</div>
+</div>
+</div>
+
+<div class="panel">
+  <h3>Форма</h3>
+  <form id="regForm">
+    <div>
+        <label>Email:</label>
+        <input type="text" id="email"/>'
+        <div class="error" id="emailErr"></div>
+    </div>
+    <div style="margin-top: 10px;">
+        <label>Пароль:</label>
+        <input type="password" id="pass" />'
+        <div class="error" id="passErr"></div>
+    </div>
+    <div style="margin-top: 10px;">
+      <label>
+        <input type="checkbox" id="agree"/>
+        Согласен с правилами
+      </label>
+      <div class="error" id="agreeErr"></div>
+    </div>
+    <div style="margin-top: 12px;">
+      <label>Страна:</label>
+      <select id="country">
+        <option value="">----выбери----</option>
+        <option value="AZ">Azerbaijan</option>
+        <option value="AR">Argentina</option>
+        <option value="AU">Australia</option>
+        <option value="CA">Canada</option>
+        <option value="LV">Latvia</option>
+        <option value="UA">Ukraine</option>
+        <option value="US">United States</option>
+      </select>
+    </div>
+    <div style="margin-top: 12px;">
+      <button type="submit" id="submitBtn" disabled>Отправить</button>
+      <span id="status"></span>
+    </div>
+  </form>
+</div>
+<script>
+  $(function () {
+
+    $("#btnFirst").on("click", function () {
+      $(".item").removeClass("active").css("background", "");
+      $(".item:first").addClass("active").css("background", "#f5f5f5");
+    });
+
+    $("#btnEven").on("click", function () {
+      $(".item").css("background", "");
+      $(".item:even").css("background", "#e9f3ff");
+    });
+
+    $("#btnNotActive").on("click", function () {
+      $(".item").css("outline", "none");
+      $(".item:not(.active)").css("outline", "2px dashed #999");
+    });
+
+
+    $("#btnToggle").on("click", function () {
+      $(".item")
+        .toggleClass("active")
+        .toggleClass("muted");
+    });
+
+
+    const $submitBtn = $("#submitBtn");
+
+    $("#agree").on("change", function () {
+      const isChecked = $(this).prop("checked");
+      $submitBtn.prop("disabled", !isChecked);
+
+      $("#agreeErr").text(isChecked ? "" : "Нужно согласиться с правилами");
+    });
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    function validateEmail() {
+      const v = $("#email").val().trim();
+      if(!v){$("#emailErr").text("Email is required"); return false;}
+      if(!emailRe.test(v)){$("#emailErr").text("Incorrect email format."); return false;}
+      return true;
+    }
+    function validatePass(){
+      const v = $("#pass").val().trim();
+      if(v.length < 8){$("#passErr").text("Password isn't be less than 8"); return false;}
+      $("#passErr").text("");
+      return true;
+    }
+    console.log(`Все элементы ввода: ${$("#regForm :input").length}`);
+    console.log(`Только текстовые: ${$("#regForm :text").length}`);
+    console.log(`Checkbox: ${$("#regForm :checkbox").length}`);
+
+    $("#email").on("input", validateEmail);
+    $("#pass").on("input", validatePass);
+
+    $("#regForm").on("submit", function(){
+      e.preventDefault();
+      const ok = validateEmail() & validatePass & $("agree").prop("checked");
+      if(!$("#agree").prop("checked")){$("#agreeErr").text("Нужно согласиться с правилами")}
+      if(!ok){$("#status").removeClass("ok").text(" Исправь ошибки").css("color", "#c00");return;}
+    });
+    const country = $("#country option:selected").val();
+    $("#status").addClass("ok").text("Success").css("color", "#0a0");
+
+    const data = {
+      email: $("#email").val().trim(),
+      password: $("#pass").val(),
+      agree: $("#agree").prop(":checked"),
+      country
+    };
+    console.log(`Form Data: ${data}`);
+  });
+</script>
+</body>
+</html>

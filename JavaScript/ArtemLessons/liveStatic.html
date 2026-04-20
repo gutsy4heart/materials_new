@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<ul id="list">
+  <li class="it">A</li>
+  <li class="it">B</li>
+</ul>
+<button id="addBtn">Add</button>
+<button id="countBtn">Show length</button>
+
+<script >
+  const list = document.getElementById("list");
+  const addBtn= document.getElementById("addBtn");
+  const countBtn= document.getElementById("countBtn");
+
+  const liveCollection = document.getElementsByClassName("it");
+  const staticNodeList = document.querySelectorAll(".it");
+
+  addBtn.addEventListener("click", () => {
+    const li = document.createElement("li");
+    li.className = "it";
+    li.textContent = "NEW";
+    list.append(li);
+  });
+  countBtn.addEventListener("click", () => {
+    console.log("liveCollection.length: ", liveCollection.length);
+    console.log("staticNodeList.length: ", staticNodeList.length);
+  })
+</script>
+</body>
+</html>

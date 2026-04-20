@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+
+<form id="profileForm">
+  <input id="name" placeholder="Name" type="text">
+  <input type="number" id="age" placeholder="Age">
+  <button type="submit">Save</button>
+</form>
+<button id="load">Load</button>
+<button id="clear">Clear</button>
+<pre id="out"></pre>
+<script>
+  const form = document.getElementById('profileForm');
+  const nameEl = document.getElementById('name');
+  const ageEl = document.getElementById('age');
+  const out = document.getElementById('out');
+
+  const loadBtn = document.getElementById('load');
+  const clearBtn = document.getElementById('clear');
+
+  const KEY = "profile_data";
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const profile = {
+      name: nameEl.value.trim(),
+      age: Number(ageEl.value),
+    };
+    const json = JSON.stringify(profile, null, 2);
+    localStorage.setItem(KEY, json);
+    out.textContent = "Saved: \n" + json;
+
+  });
+  loadBtn.addEventListener('click', () => {
+    const json = localStorage.getItem(KEY);
+    if (!json) {
+      out.textContent = "Nothing saved yet";
+      return;
+    }
+    try{
+      const obj = JSON.parse(json);
+      nameEl.value = obj.name ?? "";
+      ageEl.value = obj.age ?? "";
+      out.textContent = "Loaded object:\n" + JSON.stringify(obj, null, 2);
+
+    }
+    catch(e) {
+      out.textContent = "JSON parse error: \n" + e.toString();
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    localStorage.removeItem(KEY);
+    out.textContent = "Cleared";
+  });
+</script>
+</body>
+
+</html>

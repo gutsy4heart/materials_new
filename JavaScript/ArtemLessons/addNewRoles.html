@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<form id="dynamicForm">
+  <div id="fields"></div>
+  <button type="button" id="addFieldBtn"></button>
+  <button type="submit">Send</button>
+</form>
+
+<script >
+  const form = document.getElementById('dynamicForm');
+  const fields = document.getElementById('fields');
+  const addFieldBtn = document.getElementById('addFieldBtn');
+
+  let counter = 0;
+  function createField(labelText){
+    counter++;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'field';
+    wrapper.dataset.fieldId = String(counter);
+
+    const label = document.createElement('label');
+    label.textContent = labelText;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.name = "filed_" + counter;
+    input.placeholder = "Enter the value";
+    label.append(input);
+    wrapper.append(label);
+    return wrapper;
+  }
+  addFieldBtn.addEventListener('click', () => {
+    fields.append(createField("Field " + (counter + 1)));
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const result  = {};
+    for(const el of form.elements){
+      if(!el.name) continue;
+      result[el.name] = el.value;
+
+    }
+    console.log(result);
+  });
+</script>
+</body>
+</html>

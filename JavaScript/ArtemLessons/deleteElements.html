@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div id="tasks"></div>
+<button id="addTask" type="button">+ Task</button>
+
+<script>
+  const tasks = document.getElementById('tasks');
+  const addTask = document.getElementById('addTask');
+
+  let id =  0;
+
+  addTask.addEventListener('click', () => {
+    id++;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.id = String(id);
+
+    row.innerHTML = `
+    <input type="text" placeholder="Task #${id}"/>
+    <button type="button" class="del" >Delete</button>
+    `;
+    tasks.append(row);
+  });
+
+  tasks.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('.del');
+    if (!delBtn) return;
+    const row = delBtn.closest(".row");
+    row.remove();
+  });
+
+</script>
+</body>
+</html>

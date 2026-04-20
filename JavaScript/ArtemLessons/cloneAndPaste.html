@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div id="container">
+  <div class="card">
+    <input type="text" name="title" placeholder="Title"/>
+    <button class="cloneBtn" type="button" >Clone</button>
+  </div>
+</div>
+<script>
+  const container = document.getElementById('container');
+
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cloneBtn');
+    if(!btn) return;
+    const card = btn.closest('.card');
+    const clone = card.cloneNode(true);
+
+    const input = clone.querySelector('input');
+    input.value = '';
+    card.after(clone);
+  });
+</script>
+</body>
+</html>

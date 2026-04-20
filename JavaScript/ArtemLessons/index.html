@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<!--    <button id="btn">Click Me</button>-->
+<!--<button id="start">Add handler</button>-->
+<!--<button id="stop">Delete handler</button>-->
+
+
+<!--<div id="parent" style="display: flex; flex-flow: row wrap; justify-content: space-around;" >-->
+<!--  Parent-->
+<!--  <button id="child">Child</button>-->
+<!--</div>-->
+
+<!--<ul id="menu">-->
+<!--  <li data-id="1">Profile</li>-->
+<!--  <li data-id="2">Settings</li>-->
+<!--  <li data-id="3">Logout</li>-->
+<!--</ul>-->
+<script>
+  // addEventListener()
+  // const btn = document.getElementById("btn")
+  //
+  // btn.addEventListener("click", () => {
+  //   alert("Click!")
+  // });
+
+  // onClick()
+  // const btn = document.getElementById("btn");
+  // btn.onclick = function(){
+  //   console.log("Click is working!");
+  // };
+  // btn.onclick = function(){
+  //   console.log("This is works now");
+  //   alert("Click me!");
+  // };
+  // btn.onclick = function(){
+  //   console.log("kdsjcnsdvjsdbkjv");
+  // }
+
+  // removeEventListener()
+  // const start = document.getElementById('start');
+  // const stop = document.getElementById('stop');
+  //
+  // function handler() {
+  //   console.log('Click to start handler!');
+  // }
+  // start.addEventListener('click', handler);
+  // stop.addEventListener('click', () => {
+  //   start.removeEventListener('click', handler);
+  //   console.log('Handler deleted!');
+  // });
+
+  // const parent = document.getElementById('parent');
+  // const child = document.getElementById('child');
+  // parent.addEventListener('click', () => {console.log("parent (bubbling)");});
+  // child.addEventListener('click', () => {console.log("child");});
+  //
+  // parent.addEventListener('click', () => {console.log("parent (capturing)");}, true);
+
+
+  // const menu = document.getElementById('menu');
+  //
+  // menu.addEventListener('click', (event) => {
+  //   const li = event.target.closest('li');
+  //   if(!li) return;
+  //   console.log(`You clicked:${li.textContent}`);
+  //   console.log(`You clicked:${li.dataset.id}`);
+  // });
+</script>
+</body>
+
+</html>

@@ -1,0 +1,325 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--  <meta charset="UTF-8">-->
+<!--  <title>Registration</title>-->
+
+<!--  <style>-->
+<!--      * {-->
+<!--          box-sizing: border-box;-->
+<!--          font-family: Arial, sans-serif;-->
+<!--      }-->
+
+<!--      body {-->
+<!--          margin: 0;-->
+<!--          background: linear-gradient(135deg, #667eea, #764ba2);-->
+<!--          display: flex;-->
+<!--          justify-content: center;-->
+<!--          align-items: center;-->
+<!--          min-height: 100vh;-->
+<!--      }-->
+
+<!--      .container {-->
+<!--          background: #fff;-->
+<!--          width: 420px;-->
+<!--          padding: 30px 35px;-->
+<!--          border-radius: 12px;-->
+<!--          box-shadow: 0 10px 30px rgba(0,0,0,0.2);-->
+<!--      }-->
+
+<!--      h2 {-->
+<!--          text-align: center;-->
+<!--          margin-bottom: 25px;-->
+<!--          color: #333;-->
+<!--      }-->
+
+<!--      .field {-->
+<!--          margin-bottom: 18px;-->
+<!--          display: flex;-->
+<!--          flex-direction: column;-->
+<!--      }-->
+
+<!--      label {-->
+<!--          font-size: 14px;-->
+<!--          margin-bottom: 6px;-->
+<!--          color: #444;-->
+<!--      }-->
+
+<!--      input[type="text"],-->
+<!--      input[type="email"],-->
+<!--      input[type="password"] {-->
+<!--          padding: 10px;-->
+<!--          border-radius: 6px;-->
+<!--          border: 1px solid #ccc;-->
+<!--          font-size: 14px;-->
+<!--          transition: 0.3s;-->
+<!--      }-->
+
+<!--      input:focus {-->
+<!--          border-color: #667eea;-->
+<!--          outline: none;-->
+<!--          box-shadow: 0 0 0 2px rgba(102,126,234,0.2);-->
+<!--      }-->
+
+<!--      .valid input {-->
+<!--          border-color: #28a745;-->
+<!--      }-->
+
+<!--      .invalid input {-->
+<!--          border-color: #dc3545;-->
+<!--      }-->
+
+<!--      small.error {-->
+<!--          color: #dc3545;-->
+<!--          font-size: 12px;-->
+<!--          margin-top: 4px;-->
+<!--          min-height: 14px;-->
+<!--      }-->
+
+<!--      button {-->
+<!--          width: 100%;-->
+<!--          padding: 12px;-->
+<!--          border: none;-->
+<!--          border-radius: 8px;-->
+<!--          background: #667eea;-->
+<!--          color: white;-->
+<!--          font-size: 15px;-->
+<!--          font-weight: bold;-->
+<!--          cursor: pointer;-->
+<!--          transition: 0.3s;-->
+<!--          margin-top: 10px;-->
+<!--      }-->
+
+<!--      button:hover:not(:disabled) {-->
+<!--          background: #5a67d8;-->
+<!--      }-->
+
+<!--      button:disabled {-->
+<!--          background: #ccc;-->
+<!--          cursor: not-allowed;-->
+<!--      }-->
+
+<!--      #status {-->
+<!--          margin-top: 15px;-->
+<!--          font-weight: bold;-->
+<!--      }-->
+
+<!--      #result {-->
+<!--          background: #f4f4f4;-->
+<!--          padding: 12px;-->
+<!--          border-radius: 6px;-->
+<!--          margin-top: 10px;-->
+<!--          font-size: 13px;-->
+<!--          overflow-x: auto;-->
+<!--      }-->
+<!--  </style>-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--<div class="container">-->
+<!--  <h2>Registration</h2>-->
+
+<!--  <form id="regForm" novalidate>-->
+
+<!--    <div class="field" id="f-username">-->
+<!--      <label>Username (3-16, latin/digits/_):</label>-->
+<!--      <input type="text" name="username" id="username" required>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <div class="field" id="f-email">-->
+<!--      <label>Email:</label>-->
+<!--      <input type="email" name="email" id="email" required>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <div class="field" id="f-phone">-->
+<!--      <label>Phone (ex: +44569532215):</label>-->
+<!--      <input type="text" name="phone" id="phone" required>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <div class="field" id="f-password">-->
+<!--      <label>Password (min 8, 1 letter, 1 digit):</label>-->
+<!--      <input type="password" name="password" id="password" required>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <div class="field" id="f-confirm">-->
+<!--      <label>Confirm password:</label>-->
+<!--      <input type="password" name="confirm" id="confirm" required>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <div class="field" id="f-agree">-->
+<!--      <label>-->
+<!--        <input type="checkbox" name="agree" id="agree">-->
+<!--        I agree to the Terms and Conditions-->
+<!--      </label>-->
+<!--      <small class="error"></small>-->
+<!--    </div>-->
+
+<!--    <button id="submitBtn" type="submit">Send</button>-->
+
+<!--  </form>-->
+
+<!--  <h3>Results:</h3>-->
+<!--  <p id="status"></p>-->
+<!--  <pre id="result"></pre>-->
+
+<!--</div>-->
+
+<!--<script>-->
+
+<!--  const form = document.getElementById("regForm");-->
+<!--  const submitBtn = document.getElementById("submitBtn");-->
+<!--  const status = document.getElementById("status");-->
+<!--  const result = document.getElementById("result");-->
+
+<!--  const el = {-->
+<!--    username: document.getElementById("username"),-->
+<!--    email: document.getElementById("email"),-->
+<!--    phone: document.getElementById("phone"),-->
+<!--    password: document.getElementById("password"),-->
+<!--    confirm: document.getElementById("confirm"),-->
+<!--    agree: document.getElementById("agree"),-->
+<!--  };-->
+
+<!--  const reUsername = /^[a-zA-Z0-9_]{3,16}$/;-->
+<!--  const rePhone = /^\+\d{11,15}$/;-->
+<!--  const rePassword = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;-->
+
+<!--  function setFieldState(fieldId, ok, message = "") {-->
+<!--    const wrapper = document.getElementById(fieldId);-->
+<!--    const errorEl = wrapper.querySelector(".error");-->
+
+<!--    wrapper.classList.remove("valid", "invalid");-->
+
+<!--    if (ok) wrapper.classList.add("valid");-->
+<!--    else wrapper.classList.add("invalid");-->
+
+<!--    errorEl.textContent = message;-->
+<!--  }-->
+
+<!--  function validateUsername() {-->
+<!--    const v = el.username.value.trim();-->
+<!--    if (!v) return setFieldState("f-username", false, "Username is required"), false;-->
+<!--    if (!reUsername.test(v))-->
+<!--      return setFieldState("f-username", false, "3-16 chars, latin letters, digits or _"), false;-->
+
+<!--    setFieldState("f-username", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function validateEmail() {-->
+<!--    const v = el.email.value.trim();-->
+<!--    const simpleEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;-->
+
+<!--    if (!v) return setFieldState("f-email", false, "Email is required"), false;-->
+<!--    if (!simpleEmail.test(v))-->
+<!--      return setFieldState("f-email", false, "Invalid email address"), false;-->
+
+<!--    setFieldState("f-email", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function normalizePhone(value) {-->
+<!--    return value.replace(/[\s()-]/g, "");-->
+<!--  }-->
+
+<!--  function validatePhone() {-->
+<!--    const v = normalizePhone(el.phone.value);-->
+<!--    el.phone.value = v;-->
+
+<!--    if (!v) return setFieldState("f-phone", false, "Phone is required"), false;-->
+<!--    if (!rePhone.test(v))-->
+<!--      return setFieldState("f-phone", false, "Format: + and 11-15 digits"), false;-->
+
+<!--    setFieldState("f-phone", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function validatePassword() {-->
+<!--    const v = el.password.value;-->
+<!--    if (!v) return setFieldState("f-password", false, "Password is required"), false;-->
+<!--    if (!rePassword.test(v))-->
+<!--      return setFieldState("f-password", false, "Min 8, 1 letter + 1 digit"), false;-->
+
+<!--    setFieldState("f-password", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function validateConfirm() {-->
+<!--    const p = el.password.value;-->
+<!--    const c = el.confirm.value;-->
+
+<!--    if (!c) return setFieldState("f-confirm", false, "Confirm password"), false;-->
+<!--    if (p !== c)-->
+<!--      return setFieldState("f-confirm", false, "Passwords do not match"), false;-->
+
+<!--    setFieldState("f-confirm", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function validateAgree() {-->
+<!--    if (!el.agree.checked)-->
+<!--      return setFieldState("f-agree", false, "You must agree"), false;-->
+
+<!--    setFieldState("f-agree", true);-->
+<!--    return true;-->
+<!--  }-->
+
+<!--  function validateAll() {-->
+<!--    return (-->
+<!--      validateUsername() &&-->
+<!--      validateEmail() &&-->
+<!--      validatePhone() &&-->
+<!--      validatePassword() &&-->
+<!--      validateConfirm() &&-->
+<!--      validateAgree()-->
+<!--    );-->
+<!--  }-->
+
+<!--  for (const input of [el.username, el.email, el.phone, el.password, el.confirm]) {-->
+<!--    input.addEventListener("input", () => {-->
+<!--      validateUsername();-->
+<!--      validateEmail();-->
+<!--      validatePhone();-->
+<!--      validatePassword();-->
+<!--      validateConfirm();-->
+<!--    });-->
+<!--  }-->
+
+<!--  el.agree.addEventListener("change", validateAgree);-->
+
+<!--  form.addEventListener("submit", (e) => {-->
+<!--    e.preventDefault();-->
+
+<!--    status.textContent = "";-->
+<!--    result.textContent = "";-->
+
+<!--    if (!validateAll()) {-->
+<!--      status.textContent = "Fix mistakes in the form";-->
+<!--      return;-->
+<!--    }-->
+
+<!--    const data = {};-->
+<!--    for (const control of form.elements) {-->
+<!--      if (!control.name) continue;-->
+
+<!--      if (control.type === "checkbox")-->
+<!--        data[control.name] = control.checked;-->
+<!--      else-->
+<!--        data[control.name] =-->
+<!--          control.value.trim() === "" ? "EMPTY" : control.value.trim();-->
+<!--    }-->
+
+<!--    status.textContent = "Form successfully submitted!";-->
+<!--    result.textContent = JSON.stringify(data, null, 2);-->
+<!--  });-->
+
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->

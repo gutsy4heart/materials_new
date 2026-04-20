@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<form id="profileForm">
+  <label>
+    First Name:
+    <input type="text" id="nameInput" name="name" minlength="2" required>
+  </label>
+  <label>
+    Age:
+    <input type="number" id="ageInput" name="age" min="1" max="120" required>
+  </label>
+  <label>
+    Agree with rules:
+    <input type="checkbox" id="agreeInput" name="agree">
+  </label>
+  <button type="submit">Save</button>
+  <p id="status"></p>
+</form>
+<script>
+  const form = document.getElementById('profileForm');
+  const nameInput = document.getElementById('nameInput');
+  const ageInput = document.getElementById('ageInput');
+  const agreeInput = document.getElementById('agreeInput');
+  const status = document.getElementById('status');
+
+  nameInput.addEventListener('input', () => {
+    const value = nameInput.value.trim();
+    if(value.length > 0 && value.length < 2){
+      nameInput.setCustomValidity('Name will be more than 2 characters');
+    }
+    else{
+      nameInput.setCustomValidity('');
+    }
+    nameInput.reportValidity();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = {
+      name: nameInput.value.trim(),
+      age: Number(ageInput.value),
+      agree: agreeInput.checked,
+    };
+    if(!form.checkValidity()){
+      status.textContent = 'Please fill out the form';
+      return;
+    }
+    status.textContent = 'Submitted!';
+  })
+</script>
+</body>
+</html>
